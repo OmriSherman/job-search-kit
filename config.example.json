@@ -1,0 +1,27 @@
+{
+  "_help": "Copy to config.json and edit. Regex values are case-insensitive Python regexes.",
+  "terms": ["full stack developer", "fullstack engineer", "software engineer node react", "react native developer"],
+  "sites": ["linkedin", "indeed", "glassdoor"],
+  "country_indeed": "Israel",
+  "hours_old": 336,
+  "results_wanted": 50,
+  "runs": [
+    {"location": "Tel Aviv, Israel", "is_remote": false},
+    {"location": "Israel", "is_remote": true}
+  ],
+  "bad_title": "team lead|\\blead\\b|manager|\\bhead\\b|director|\\bvp\\b|junior|\\bjr\\b|intern|student",
+  "bad_company": "recruit|staffing|placement|השמה",
+  "bad_description": "השמה|recruitment agency|placement",
+  "wanted": {
+    "TypeScript": "typescript|\\bts\\b",
+    "React": "\\breact\\b(?!\\s*native)",
+    "Next.js": "next\\.?js",
+    "Node": "node\\.?js|\\bnode\\b",
+    "React Native": "react[\\s-]?native",
+    "PostgreSQL": "supabase|postgres",
+    "AI/LLM": "\\bllm|\\bai\\b|openai|gpt|genai|\\bagents?\\b"
+  },
+  "our_stack": "typescript|react|next\\.?js|node",
+  "other_stack": "\\.net|c#|angular|\\bjava\\b",
+  "priority": ["Meta", "Google", "Microsoft", "NVIDIA", "Broadcom"]
+}

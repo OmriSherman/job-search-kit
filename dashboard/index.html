@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job search dashboard</title>
+<meta name="claude:search" content="A personal job search tracker listing open full stack developer roles found by an automated scan. Each job shows a match score, company, location and posting date, and can be marked saved, applied, interviewing, offer, rejected or skipped with notes, and saved jobs open an interview prep panel with company reviews, likely questions and a study plan. Looks like a clean newspaper-style table with a pipeline bar, similar to a simple applicant tracking board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5b6168,#9aa7ab);--rule:light-dark(#dfe3e6,#24343a);--acc:#0b5d63;--acc2:light-dark(#0b5d63,#5fc4c9);--soft:light-dark(#eef6f6,#12262a);--new:light-dark(#b3541e,#f0a36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-top:1px solid var(--rule)}
+.fig{padding:12px 14px 14px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:700 clamp(28px,4vw,40px)/1.1 "Libre Caslon Text",Georgia,serif;color:var(--acc2)}
+.fig span{font-size:14px;color:var(--mut)}
+.pipe{display:flex;height:12px;margin:14px 0 4px;border-radius:2px;overflow:hidden;background:var(--rule)}
+.pipe i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--c)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs em{font-style:normal;opacity:.75;margin-left:4px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;min-height:44px;padding:0 10px}
+#q{flex:1 1 220px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:10px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.sc{font:700 20px "Libre Caslon Text",Georgia,serif;color:var(--acc2);text-align:center;width:48px}
+td a{color:var(--ink);font-weight:600;text-decoration:none}
+td a:hover{color:var(--acc2);text-decoration:underline}
+.co{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.tag.n{background:var(--new);color:#fff}.tag.p{background:var(--acc);color:#fff}
+.kw{font-size:12px;color:var(--mut)}.kw a{color:var(--mut);font-weight:400}.pb{margin-top:6px;font:500 14px Inter,sans-serif;min-height:36px;padding:0 12px;border:1px solid var(--acc2);color:var(--acc2);background:transparent;border-radius:4px;cursor:pointer}tr.prep td{background:var(--soft);padding:18px}.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}.pg h3{font:700 20px 'Libre Caslon Text',Georgia,serif;margin:0 0 6px}.pg h4{font-size:13px;color:var(--mut);margin:12px 0 2px;font-weight:600}.pg p{margin:4px 0}.pg ul{margin:2px 0;padding-left:18px}.pg li{margin:3px 0}.big{font:700 28px 'Libre Caslon Text',Georgia,serif;color:var(--acc2)}.big span{font:400 14px Inter,sans-serif;color:var(--mut)}@media(max-width:760px){tr.prep td{padding:12px 0 12px 0!important}tr.prep td::before{display:none}}.why{font-size:14px;margin-top:2px}.un{color:var(--mut);font-weight:400}
+td select{min-height:40px;width:100%;max-width:150px}
+td input{width:100%;min-height:40px;font-size:16px}
+tr.prio td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.empty,.msg{padding:40px 0;color:var(--mut);text-align:center}
+.foot{color:var(--mut);font-size:13px;padding:18px 0 40px}
+@media(max-width:760px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}td.sc{width:auto;text-align:start}}
+@media(prefers-reduced-motion:no-preference){.pipe i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>Job search</h1>
+<p class="sub" id="sub">Roles from your latest scan, scored against your CV.</p>
+<div class="figs" id="figs"></div>
+<div class="pipe" id="pipe"></div>
+<div class="legend" id="legend"></div>
+</header>
+<main>
+<div class="bar">
+<div class="tabs" id="tabs" role="group" aria-label="Filter by status"></div>
+<input id="q" type="search" placeholder="Search title, company, city" aria-label="Search">
+<select id="sort" aria-label="Sort">
+<option value="score">Best match</option>
+<option value="seen">Newest found</option>
+<option value="posted">Newest posted</option>
+<option value="company">Company A to Z</option>
+</select>
+</div>
+<div class="scroll"><table class="stack" id="tbl">
+<thead><tr><th>Match</th><th>Role</th><th>Location</th><th>Posted</th><th>Found</th><th>Status</th><th>Notes</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="msg" id="msg">Loading jobs…</div>
+<p class="foot">Match = AI fit from 1 to 5, scored by reading the job description against the CV; the line under each role says why. A dash means the description has not been read yet. "New" = found in the last 3 days and not yet reviewed.</p>
+</main>
+<script>
+{
+const ST=[["new","Not reviewed","#9aa7ab"],["saved","Saved","#5fa8ad"],["applied","Applied","#0b5d63"],["interviewing","Interviewing","#b3541e"],["offer","Offer","#2f7d32"],["rejected","Rejected","#8a8f94"],["skipped","Skipped","#c9cdd1"]];
+const TABS=[["all","All"],["fresh","New"],["saved","Saved"],["applied","Applied"],["interviewing","Interviewing"],["closed","Closed"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let jobs=new Map(),preps=new Map(),openP=new Set(),prio=[],tab="all",db=null;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const daysAgo=s=>{if(!s)return 999;const [y,m,d]=s.split("-").map(Number);return Math.round((new Date(today()+"T00:00")-new Date(y,m-1,d))/864e5)};
+const st=j=>j.status||"new";
+const fresh=j=>st(j)==="new"&&daysAgo(j.first_seen)<=3;
+const isPrio=j=>prio.some(p=>(j.company||"").toLowerCase().includes(p.toLowerCase()));
+const inTab=j=>tab==="all"?st(j)!=="skipped"&&st(j)!=="rejected":tab==="fresh"?fresh(j):tab==="closed"?["offer","rejected","skipped"].includes(st(j)):st(j)===tab;
+const fmt=s=>{if(!s)return"";const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+function header(){
+const all=[...jobs.values()],c=k=>all.filter(j=>st(j)===k).length;
+const figs=[[all.filter(fresh).length,"New finds"],[all.filter(j=>!["skipped","rejected"].includes(st(j))).length,"Open jobs"],[c("applied"),"Applied"],[c("interviewing"),"Interviewing"],[c("offer"),"Offers"]];
+$("figs").innerHTML=figs.map(([n,l])=>`<div class="fig"><b>${n}</b><span>${l}</span></div>`).join("");
+const tot=all.length||1;
+$("pipe").innerHTML=ST.map(([k,,col])=>`<i style="width:${c(k)/tot*100}%;background:${col}" title="${esc(k)}"></i>`).join("");
+$("legend").innerHTML=ST.map(([k,l,col])=>`<span style="--c:${col}">${l} ${c(k)}</span>`).join("");
+$("tabs").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}<em>${all.filter(j=>{const t=tab;tab=k;const r=inTab(j);tab=t;return r}).length}</em></button>`).join("");
+const last=all.map(j=>j.first_seen||"").sort().pop();
+if(last)$("sub").textContent="Roles from your latest scan, scored against your CV. Last scan found jobs on "+fmt(last)+".";
+}
+const L=a=>Array.isArray(a)&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+const lnk=a=>Array.isArray(a)?a.filter(u=>/^https:\/\//.test(u&&u.url)).map(u=>`<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.label||"source")}</a>`).join(" · "):"";
+function prepRow(p){const c=p.company||{};return `<tr class="prep"><td colspan="7"><div class="pg">
+<section><h3>The company</h3>${c.rating?`<p class="big">${esc(c.rating)} <span>on Glassdoor${c.reviews?", "+esc(c.reviews)+" reviews":""}${c.recommend?", "+esc(c.recommend)+" recommend":""}</span></p>`:""}${c.summary?`<p>${esc(c.summary)}</p>`:""}${c.pros?.length?"<h4>Good</h4>"+L(c.pros):""}${c.cons?.length?"<h4>Watch out</h4>"+L(c.cons):""}</section>
+<section><h3>The process</h3>${p.process?`<p>${esc(p.process)}</p>`:""}${p.assignment?`<h4>Home assignment</h4><p>${esc(p.assignment)}</p>`:""}<h4>Likely questions</h4>${L(p.questions)}</section>
+<section><h3>Your plan</h3><h4>Brush up on</h4>${L(p.brushUp)}<h4>Your best stories</h4>${L(p.stories)}<h4>Ask them</h4>${L(p.askThem)}</section>
+</div><p class="kw">${p.updated?"Researched "+esc(fmt(p.updated))+". ":""}${lnk(p.sources)}</p></td></tr>`}
+function rows(){
+const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+let list=[...jobs.values()].filter(inTab).filter(j=>!q||[j.title,j.company,j.location].join(" ").toLowerCase().includes(q));
+const cmp={score:(a,b)=>(isPrio(b)-isPrio(a))||((b.fit??-1)-(a.fit??-1))||(b.score-a.score)||String(b.date_posted).localeCompare(String(a.date_posted)),seen:(a,b)=>String(b.first_seen).localeCompare(String(a.first_seen))||b.score-a.score,posted:(a,b)=>String(b.date_posted||"").localeCompare(String(a.date_posted||"")),company:(a,b)=>String(a.company).localeCompare(String(b.company))}[s];
+list.sort(cmp);
+$("rows").innerHTML=list.map(j=>{
+const url=/^https:\/\//.test(j.job_url||"")?j.job_url:"#";
+const kw=Array.isArray(j.matched)?j.matched.join(", "):"";
+return `<tr data-id="${esc(j.id)}" class="${isPrio(j)?"prio":""}"><td class="sc" title="${esc(j.fit==null?"Keyword score "+j.score:"AI fit "+j.fit+" of 5")}">${j.fit==null?'<span class="un">–</span>':esc(j.fit)}</td><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(j.title)}</a>${fresh(j)?'<span class="tag n">New</span>':""}${isPrio(j)?'<span class="tag p">Priority</span>':""}<div class="co">${esc(j.company)} · ${esc(j.site)}</div>${j.reason?`<div class="why">${esc(j.reason)}</div>`:""}${kw?`<div class="kw">${esc(kw)}</div>`:""}${preps.has(j.id)?`<button class="pb" data-p="${esc(j.id)}" aria-expanded="${openP.has(j.id)}">${openP.has(j.id)?"Hide prep":"Interview prep"}</button>`:(["saved","applied","interviewing"].includes(st(j))?'<div class="kw">Prep being researched</div>':"")}</td><td>${esc(j.location)}${j.is_remote?" · Remote":""}</td><td>${esc(fmt(j.date_posted))}</td><td>${esc(fmt(j.first_seen))}</td><td><select data-f="status" aria-label="Status">${ST.map(([k,l])=>`<option value="${k}"${st(j)===k?" selected":""}>${l}</option>`).join("")}</select></td><td><input data-f="notes" value="${esc(j.notes)}" placeholder="Add a note" aria-label="Notes"></td></tr>${openP.has(j.id)&&preps.has(j.id)?prepRow(preps.get(j.id)):""}`}).join("");
+$("msg").textContent=list.length?"":jobs.size?"No jobs in this view.":"No jobs loaded yet.";
+$("msg").style.display=list.length?"none":"block";
+}
+function render(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#rows"))return header();header();rows()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;render()});
+$("q").addEventListener("input",rows);$("sort").addEventListener("change",rows);
+async function save(id,f,v){const j=jobs.get(id);if(!j||!db||(j[f]??"")===v)return;j[f]=v;if(f==="status"&&v==="applied"&&!j.applied_on)j.applied_on=today();try{await db.doc("jobs/"+id).update(f==="status"?{status:v,applied_on:j.applied_on||null}:{[f]:v})}catch(e){$("msg").style.display="block";$("msg").textContent="Could not save. Check your connection and try again."}}
+$("rows").addEventListener("click",e=>{const b=e.target.closest(".pb");if(!b)return;const id=b.dataset.p;openP.has(id)?openP.delete(id):openP.add(id);rows()});
+$("rows").addEventListener("change",e=>{const el=e.target,tr=el.closest("tr");if(!tr||!el.dataset.f)return;save(tr.dataset.id,el.dataset.f,el.value);if(el.dataset.f==="status"){header();rows()}});
+$("rows").addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.closest?.("#rows"))header()},0));
+// Local mode (no claude.ai runtime): read ../results/*.json and ../config.json, keep status/notes in localStorage.
+// ponytail: localStorage is per-browser; publish as a Claude artifact (see AGENTS.md) to sync across devices.
+async function local(){
+const get=async u=>{try{const r=await fetch(u);return r.ok?await r.json():null}catch{return null}};
+const [list,scores,cfg,prep]=await Promise.all([get("../results/jobs_latest.json"),get("../results/scores.json"),(async()=>await get("../config.json")||await get("../config.example.json"))(),get("../results/prep.json")]);
+if(!list){$("msg").textContent="No results yet. Run search.py, then serve the repo root (python -m http.server) and open /dashboard/.";return}
+const K="jobsearch.state",state=JSON.parse(localStorage.getItem(K)||"{}"),sc=new Map((scores||[]).map(s=>[s.id,s]));
+for(const j of list){const s=sc.get(j.id);jobs.set(j.id,{...j,...(s?{fit:s.fit,reason:s.reason,matched:s.matched?.length?s.matched:j.matched}:{}),...state[j.id]})}
+prio=Array.isArray(cfg?.priority)?cfg.priority.map(String):[];
+if(prep&&typeof prep==="object")preps=new Map(Object.entries(prep));
+db={doc:p=>({update:async v=>{const id=p.split("/")[1];state[id]={...state[id],...v};localStorage.setItem(K,JSON.stringify(state))}})};
+render()}
+(async()=>{
+if(!window.claude?.use)return local();
+const timer=setTimeout(()=>{if(!jobs.size)$("msg").textContent="Still loading. If this stays, sign in to claude.ai and reload."},10000);
+db=await claude.use("db");
+if(!db){clearTimeout(timer);$("msg").textContent="Sign in to claude.ai to see the jobs.";return}
+db.collection("jobs").onSnapshot(snap=>{clearTimeout(timer);const m=new Map();snap.docs.forEach(d=>{const x={...d.data()};x.id=d.id;m.set(d.id,x)});jobs=m;render()},()=>{clearTimeout(timer);$("msg").textContent="Could not load the jobs."});
+db.collection("prep").onSnapshot(s=>{const m=new Map();s.docs.forEach(d=>m.set(d.id,d.data()));preps=m;render()},()=>{});
+db.doc("config/settings").onSnapshot(s=>{prio=s.exists&&Array.isArray(s.data().priority)?s.data().priority.map(String):[];render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>

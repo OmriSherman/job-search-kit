@@ -1,0 +1,16 @@
+# Personal data: never commit
+config.json
+brief.md
+cv.md
+*.pdf
+*.docx
+results/*
+!results/.gitkeep
+.env
+.env.*
+
+# Tooling
+.venv/
+__pycache__/
+career-ops/
+node_modules/
